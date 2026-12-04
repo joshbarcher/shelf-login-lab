@@ -5,20 +5,13 @@ export const AuthContext = createContext(null);
 const TOKEN_KEY = "shelf.token";
 const USER_KEY = "shelf.user";
 
-function readUser() {
-  try {
-    const stored = localStorage.getItem(USER_KEY);
-    return stored ? JSON.parse(stored) : null;
-  } catch {
-    return null;
-  }
-}
-
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() =>
     localStorage.getItem(TOKEN_KEY)
   );
-  const [user, setUser] = useState(() => readUser());
+  const [user, setUser] = useState(() =>
+    JSON.parse(localStorage.getItem(USER_KEY))
+  );
   const [reason, setReason] = useState("");
 
   function login(newToken, newUser) {
@@ -38,9 +31,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext
-      value={{ token, user, reason, login, logout }}
-    >
+    <AuthContext value={{ token, user, reason, login, logout }}>
       {children}
     </AuthContext>
   );
@@ -50,9 +41,7 @@ export function useAuth() {
   const auth = useContext(AuthContext);
 
   if (auth === null) {
-    throw new Error(
-      "useAuth must be used inside an AuthProvider"
-    );
+    throw new Error("useAuth must be used inside an AuthProvider");
   }
 
   return auth;

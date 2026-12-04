@@ -9,7 +9,11 @@ import { createApp } from './app.js';
  */
 const port = Number(process.env.PORT) || 4000;
 
-const server = createApp().listen(port, () => {
+const server = createApp().listen(port, (err) => {
+	if (err) {
+		console.error(`shelf-api could not start: port ${port} is already in use. Stop the other server first.`);
+		process.exit(1);
+	}
 	console.log(`shelf-api  ->  http://localhost:${port}`);
 	console.log('');
 	console.log('  books      GET  http://localhost:' + port + '/api/books');
